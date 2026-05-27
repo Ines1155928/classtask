@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作任務小幫手 Pro+ 編輯版</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f9;
+            --card-bg: #ffffff;
+            --primary-color: #4b86f4;
+            --success-color: #2ecc71;
+            --gray-color: #dcdde1;
+            --disabled-bg: #f5f6fa;
+            --text-color: #2c3e50;
+            --danger-color: #e74c3c;
+            --orange-color: #e67e22;
+            --purple-color: #9b59b6;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            color: #1a2a3a;
+        }
+
+        .center-wrapper {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .global-settings {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: #57606f;
+            background: #e4ebf5;
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .global-settings input[type="number"] {
+            width: 60px;
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            text-align: center;
+            border: 1px solid #ccd1d9;
+            border-radius: 6px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .task-card, .create-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .task-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .task-title span {
+            font-size: 1rem;
+            color: #7f8c8d;
+            font-weight: normal;
+            margin-left: 10px;
+        }
+
+        .task-actions button {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+        .btn-edit { background-color: var(--purple-color); }
+        .btn-clear { background-color: var(--orange-color); }
+        .btn-delete { background-color: var(--danger-color); }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .student-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+
+        .student-btn {
+            background-color: var(--gray-color);
+            color: #7f8c8d;
+            border: none;
+            padding: 12px 0;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .student-btn.completed {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .student-btn.excluded {
+            background-color: var(--disabled-bg);
+            color: #d2d2d2;
+            border: 1px dashed #dcdde1;
+            cursor: not-allowed;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .student-btn.selected {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border: 1px solid #ccd1d9;
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .radio-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.1rem;
+        }
+
+        .radio-group label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .creator-picker-area {
+            display: none;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .picker-title {
+            font-size: 1rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        /* 彈出視窗 (Modal) 樣式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .modal-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-cancel { background-color: #95a5a6; color: white; }
+        .btn-save { background-color: var(--success-color); color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>工作任務小幫手</h1>
+        
+        <div class="center-wrapper">
+            <div class="global-settings">
+                班級人數：
+                <input type="number" id="globalStudentCount" value="28" min="1" max="100" onchange="updateGlobalCount()"> 人
+            </div>
+        </div>
+
+        <div id="taskList"></div>
+
+        <div class="create-card">
+            <h3 style="margin-top:0; color:#34495e;">＋ 新增自訂任務</h3>
+            <div class="input-group">
+                <input type="text" id="taskNameInput" placeholder="輸入工作任務名稱..." autocomplete="off">
+            </div>
+            
+            <div class="radio-group">
+                分配方式：
+                <label><input type="radio" name="allocationType" value="all" checked onchange="toggleAllocationField('create')"> 全班</label>
+                <label><input type="radio" name="allocationType" value="specific" onchange="toggleAllocationField('create')"> 指定號碼</label>
+            </div>
+
+            <div id="creatorPickerArea" class="creator-picker-area">
+                <div class="picker-title">請點選要指定分配的座號（可複選）：</div>
+                <div id="creatorGrid" class="student-grid"></div>
+            </div>
+
+            <button class="btn-add" onclick="createTask()">確認新增</button>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0;">修改任務設定</h3>
+            <div class="input-group">
+                <label style="font-weight:bold; display:block; margin-bottom:8px;">任務名稱：</label>
+                <input type="text" id="editTaskNameInput" autocomplete="off">
+            </div>
+            <div class="radio-group">
+                分配方式：
+                <label><input type="radio" name="editAllocationType" value="all" id="editRadioAll" onchange="toggleAllocationField('edit')"> 全班</label>
+                <label><input type="radio" name="editAllocationType" value="specific" id="editRadioSpecific" onchange="toggleAllocationField('edit')"> 指定號碼</label>
+            </div>
+            <div id="editPickerArea" class="creator-picker-area">
+                <div class="picker-title">重新調整指定分配的座號：</div>
+                <div id="editGrid" class="student-grid"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeEditModal()">取消</button>
+                <button class="btn-save" onclick="saveTaskChanges()">儲存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化基本資料
+        let totalStudents = parseInt(localStorage.getItem('classroom_student_count')) || 28;
+        let tasks = JSON.parse(localStorage.getItem('classroom_tasks_v4'));
+
+        // 如果是初次使用（無資料），內建預設的「潔牙」與「漱口水」任務
+        if (!tasks || tasks.length === 0) {
+            tasks = [
+                { name: "潔牙", type: "all", targets: [], status: {} },
+                { name: "漱口水", type: "all", targets: [], status: {} }
+            ];
+            localStorage.setItem('classroom_tasks_v4', JSON.stringify(tasks));
+        }
+        
+        let selectedTargets = new Set(); // 新增任務暫存
+        let editSelectedTargets = new Set(); // 編輯任務暫存
+        let currentEditingIndex = null; // 當前正在編輯的任務索引
+
+        document.getElementById('globalStudentCount').value = totalStudents;
+
+        function updateGlobalCount() {
+            const inputVal = parseInt(document.getElementById('globalStudentCount').value);
+            if (isNaN(inputVal) || inputVal < 1) {
+                alert('請輸入有效的人數！');
+                document.getElementById('globalStudentCount').value = totalStudents;
+                return;
+            }
+            totalStudents = inputVal;
+            localStorage.setItem('classroom_student_count', totalStudents);
+            
+            if (document.querySelector('input[name="allocationType"]:checked').value === 'specific') {
+                renderPickerGrid('creatorGrid', selectedTargets);
+            }
+            renderTasks();
+        }
+
+        // 切換建立或編輯面板的指定座號區塊
+        function toggleAllocationField(mode) {
+            if (mode === 'create') {
+                const type = document.querySelector('input[name="allocationType"]:checked').value;
+                const area = document.getElementById('creatorPickerArea');
+                if (type === 'specific') {
+                    renderPickerGrid('creatorGrid', selectedTargets);
+                    area.style.display = 'block';
+                } else {
+                    area.style.display = 'none';
+                }
+            } else if (mode === 'edit') {
+                const type = document.querySelector('input[name="editAllocationType"]:checked').value;
+                const area = document.getElementById('editPickerArea');
+                if (type === 'specific') {
+                    renderPickerGrid('editGrid', editSelectedTargets);
+                    area.style.display = 'block';
+                } else {
+                    area.style.display = 'none';
+                }
+            }
+        }
+
+        // 渲染選取面板共通函式
+        function renderPickerGrid(gridId, targetSet) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= totalStudents; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `student-btn ${targetSet.has(i) ? 'selected' : ''}`;
+                btn.innerText = i;
+                
+                btn.onclick = () => {
+                    if (targetSet.has(i)) {
+                        targetSet.delete(i);
+                        btn.classList.remove('selected');
+                    } else {
+                        targetSet.add(i);
+                        btn.classList.add('selected');
+                    }
+                };
+                grid.appendChild(btn);
+            }
+        }
+
+        // 渲染主畫面任務看板
+        function renderTasks() {
+            const taskListContainer = document.getElementById('taskList');
+            taskListContainer.innerHTML = '';
+
+            tasks.forEach((task, taskIndex) => {
+                const card = document.createElement('div');
+                card.className = 'task-card';
+
+                const activeTargets = [];
+                for (let i = 1; i <= totalStudents; i++) {
+                    if (task.type === 'all' || (task.targets && task.targets.includes(i))) {
+                        activeTargets.push(i);
+                    }
+                }
+
+                const totalRequired = activeTargets.length;
+                if (!task.status) task.status = {};
+                const completedCount = activeTargets.filter(num => task.status[num] === true).length;
+
+                const header = document.createElement('div');
+                header.className = 'task-header';
+                let titleHint = `<span>已完成: ${completedCount} / ${totalRequired} 人</span>`;
+                if (task.type === 'specific') {
+                    titleHint += ` <span style="color:#e67e22; background:#fff3e0; padding:2px 6px; border-radius:4px; font-size:0.85rem;">指定任務</span>`;
+                }
+
+                header.innerHTML = `
+                    <div class="task-title">${task.name} ${titleHint}</div>
+                    <div class="task-actions">
+                        <button class="btn-edit" onclick="openEditModal(${taskIndex})">修改</button>
+                        <button class="btn-clear" onclick="resetTaskStatus(${taskIndex})">重設</button>
+                        <button class="btn-delete" onclick="deleteTask(${taskIndex})">刪除</button>
+                    </div>
+                `;
+                card.appendChild(header);
+
+                const grid = document.createElement('div');
+                grid.className = 'student-grid';
+
+                for (let i = 1; i <= totalStudents; i++) {
+                    const btn = document.createElement('button');
+                    btn.innerText = i;
+
+                    const isTarget = (task.type === 'all' || (task.targets && task.targets.includes(i)));
+
+                    if (!isTarget) {
+                        btn.className = 'student-btn excluded';
+                    } else {
+                        const isCompleted = !!task.status[i];
+                        btn.className = `student-btn ${isCompleted ? 'completed' : ''}`;
+                        btn.onclick = () => toggleStudentStatus(taskIndex, i);
+                    }
+                    grid.appendChild(btn);
+                }
+
+                card.appendChild(grid);
+                taskListContainer.appendChild(card);
+            });
+        }
+
+        // 新增自訂任務
+        function createTask() {
+            const nameInput = document.getElementById('taskNameInput');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('請輸入任務名稱！');
+                return;
+            }
+
+            const allocationType = document.querySelector('input[name="allocationType"]:checked').value;
+            let targets = [];
+
+            if (allocationType === 'specific') {
+                targets = Array.from(selectedTargets).sort((a, b) => a - b);
+                if (targets.length === 0) {
+                    alert('請至少點選一個指定的座號！');
+                    return;
+                }
+            }
+
+            tasks.push({
+                name: name,
+                type: allocationType,
+                targets: targets,
+                status: {}
+            });
+
+            saveAndRender();
+            
+            nameInput.value = '';
+            selectedTargets.clear();
+            document.querySelector('input[name="allocationType"][value="all"]').checked = true;
+            toggleAllocationField('create');
+        }
+
+        // 開啟修改視窗並載入原本設定
+        function openEditModal(taskIndex) {
+            currentEditingIndex = taskIndex;
+            const task = tasks[taskIndex];
+            
+            document.getElementById('editTaskNameInput').value = task.name;
+            
+            editSelectedTargets.clear();
+            if (task.type === 'specific') {
+                document.getElementById('editRadioSpecific').checked = true;
+                task.targets.forEach(num => editSelectedTargets.add(num));
+            } else {
+                document.getElementById('editRadioAll').checked = true;
+            }
+            
+            toggleAllocationField('edit');
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditingIndex = null;
+        }
+
+        // 儲存修改內容
+        function saveTaskChanges() {
+            if (currentEditingIndex === null) return;
+            
+            const newName = document.getElementById('editTaskNameInput').value.trim();
+            if (!newName) {
+                alert('任務名稱不能為空！');
+                return;
+            }
+
+            const newType = document.querySelector('input[name="editAllocationType"]:checked').value;
+            let newTargets = [];
+
+            if (newType === 'specific') {
+                newTargets = Array.from(editSelectedTargets).sort((a, b) => a - b);
+                if (newTargets.length === 0) {
+                    alert('指定號碼模式下，請至少選擇一個座號！');
+                    return;
+                }
+            }
+
+            // 更新資料庫物件
+            tasks[currentEditingIndex].name = newName;
+            tasks[currentEditingIndex].type = newType;
+            tasks[currentEditingIndex].targets = newTargets;
+            
+            // 提示：若從指定改全班，或重選座號，原完成勾選狀態保留，若非目標則會自動不顯示
+            saveAndRender();
+            closeEditModal();
+        }
+
+        // 點擊切換學生進度
+        function toggleStudentStatus(taskIndex, studentNum) {
+            if (!tasks[taskIndex].status) tasks[taskIndex].status = {};
+            tasks[taskIndex].status[studentNum] = !tasks[taskIndex].status[studentNum];
+            saveAndRender();
+        }
+
+        // 【修正完成】一鍵清除所有人進度
+        function resetTaskStatus(taskIndex) {
+            if(confirm(`確定要將「${tasks[taskIndex].name}」的所有學生進度歸零重設嗎？`)) {
+                tasks[taskIndex].status = {}; // 完全清空狀態物件
+                saveAndRender();
+            }
+        }
+
+        function deleteTask(taskIndex) {
+            if(confirm(`確定要刪除任務「${tasks[taskIndex].name}」嗎？`)) {
+                tasks.splice(taskIndex, 1);
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('classroom_tasks_v4', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        renderTasks();
+    </script>
+</body>
+</html>
