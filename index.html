@@ -3,28 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>工作任務小幫手 Pro+ 編輯版</title>
+    <title>工作任務小幫手 Pro+ 檢核版</title>
     <style>
         :root {
-            /* 調校為原本截圖的薰衣草淡藍紫調背景 */
             --bg-gradient-start: #ebf1fa;
             --bg-gradient-end: #e4eaf5;
             --card-bg: #ffffff;
             
-            /* 調整按鈕顏色，符合原本截圖的飽和度 */
             --primary-color: #3b82f6; /* 新增任務藍 */
             --success-color: #2ecc71; /* 完成綠 */
-            --gray-color: #dcdde1;    /* 未完成灰 */
+            --gray-color: #cbd5e1;    /* 未完成灰 */
             --disabled-bg: #f5f6fa;
             --text-color: #2c3e50;
             --danger-color: #ef4444;   /* 刪除紅 */
-            --orange-color: #f97316;   /* 重設橘 */
+            --orange-color: #e67e22;   /* 檢核/重設橘（對齊原圖配色） */
             --purple-color: #8b5cf6;   /* 修改紫 */
         }
 
         body {
             font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-            /* 完美還原截圖的溫和漸層背景 */
             background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
             background-attachments: fixed;
             min-height: 100vh;
@@ -45,7 +42,9 @@
             text-align: center;
             font-size: 2.5rem;
             margin-bottom: 5px;
-            color: #1a2a3a;
+            color: #1e293b;
+            font-weight: 800;
+            letter-spacing: 2px;
         }
 
         .center-wrapper {
@@ -56,13 +55,15 @@
 
         .global-settings {
             text-align: center;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             margin-bottom: 25px;
-            color: #57606f;
-            background: #e4ebf5;
-            padding: 10px 20px;
+            color: #475569;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 8px 24px;
             border-radius: 30px;
             display: inline-block;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
         }
 
         .global-settings input[type="number"] {
@@ -70,26 +71,41 @@
             font-size: 1.2rem;
             padding: 4px 8px;
             text-align: center;
-            border: 1px solid #ccd1d9;
-            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
             font-weight: bold;
             color: var(--primary-color);
+            background: #ffffff;
         }
 
         .task-card, .create-card {
             background: var(--card-bg);
-            border-radius: 12px;
+            border-radius: 16px;
             padding: 24px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 25px rgba(165, 180, 210, 0.3);
             margin-bottom: 25px;
-            border: 1px solid #e1e8ed;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .task-inner-box {
+            background-color: #f0f6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 20px;
+            transition: background-color 0.3s;
+        }
+
+        /* 當進入檢核模式時，內襯箱底色變更以提示老師 */
+        .task-inner-box.checking-mode {
+            background-color: #fff7ed;
+            border-color: #ffedd5;
         }
 
         .task-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             flex-wrap: wrap;
             gap: 10px;
         }
@@ -97,11 +113,12 @@
         .task-title {
             font-size: 1.4rem;
             font-weight: bold;
+            color: #1e293b;
         }
 
         .task-title span {
             font-size: 1rem;
-            color: #7f8c8d;
+            color: #64748b;
             font-weight: normal;
             margin-left: 10px;
         }
@@ -115,10 +132,17 @@
             cursor: pointer;
             margin-left: 5px;
             font-weight: bold;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        
+        .task-actions button:active {
+            transform: scale(0.95);
         }
 
+        .btn-check { background-color: var(--orange-color); }
+        .btn-uncheck { background-color: #7f8c8d; }
         .btn-edit { background-color: var(--purple-color); }
-        .btn-clear { background-color: var(--orange-color); }
+        .btn-clear { background-color: #64748b; } /* 移至次要按鈕顏色 */
         .btn-delete { background-color: var(--danger-color); }
 
         .student-grid {
@@ -133,35 +157,43 @@
 
         .student-btn {
             background-color: var(--gray-color);
-            color: #7f8c8d;
+            color: #475569;
             border: none;
-            padding: 12px 0;
+            padding: 14px 0;
             border-radius: 8px;
-            font-size: 1.2rem;
+            font-size: 1.25rem;
             font-weight: bold;
             cursor: pointer;
             user-select: none;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s, color 0.15s;
             text-align: center;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
         }
 
         .student-btn.completed {
-            background-color: var(--success-color);
+            background-color: #2ecc71; 
             color: white;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
         }
 
         .student-btn.excluded {
             background-color: var(--disabled-bg);
-            color: #d2d2d2;
-            border: 1px dashed #dcdde1;
+            color: #cbd5e1;
+            border: 1px dashed #cbd5e1;
             cursor: not-allowed;
             pointer-events: none;
-            opacity: 0.4;
+            opacity: 0.3;
+            box-shadow: none;
         }
 
         .student-btn.selected {
             background-color: var(--primary-color);
             color: white;
+        }
+
+        /* 檢核模式下用來動態隱藏已完成学生的 CSS 類 */
+        .student-btn.hide-in-check {
+            display: none;
         }
 
         .input-group {
@@ -170,12 +202,19 @@
 
         .input-group input[type="text"] {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
             font-size: 1.1rem;
-            border: 1px solid #ccd1d9;
+            border: 1px solid #cbd5e1;
             border-radius: 8px;
             box-sizing: border-box;
             outline: none;
+            background: #f8fafc;
+        }
+
+        .input-group input[type="text"]:focus {
+            border-color: var(--primary-color);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
 
         .radio-group {
@@ -184,28 +223,29 @@
             align-items: center;
             gap: 20px;
             font-size: 1.1rem;
+            color: #475569;
         }
 
         .radio-group label {
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .creator-picker-area {
             display: none;
             margin-top: 15px;
             margin-bottom: 20px;
-            background: #f8fafc;
-            padding: 16px;
-            border-radius: 8px;
-            border: 1px dashed #cbd5e1;
+            background: #f1f5f9;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px dashed #94a3b8;
         }
 
         .picker-title {
             font-size: 1rem;
-            color: #64748b;
+            color: #475569;
             margin-bottom: 12px;
             font-weight: bold;
         }
@@ -220,15 +260,21 @@
             font-size: 1.2rem;
             font-weight: bold;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
         }
 
-        /* 彈出視窗 (Modal) 樣式 */
+        .btn-add:hover {
+            background-color: #2563eb;
+        }
+
+        /* 彈出視窗 */
         .modal {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
             justify-content: center;
             align-items: center;
             z-index: 1000;
@@ -236,11 +282,11 @@
 
         .modal-content {
             background: white;
-            padding: 25px;
-            border-radius: 12px;
+            padding: 30px;
+            border-radius: 16px;
             width: 90%;
             max-width: 600px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
         }
 
         .modal-actions {
@@ -253,13 +299,13 @@
         .modal-actions button {
             border: none;
             padding: 10px 20px;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 1rem;
             cursor: pointer;
             font-weight: bold;
         }
 
-        .btn-cancel { background-color: #95a5a6; color: white; }
+        .btn-cancel { background-color: #64748b; color: white; }
         .btn-save { background-color: var(--success-color); color: white; }
     </style>
 </head>
@@ -270,7 +316,7 @@
         
         <div class="center-wrapper">
             <div class="global-settings">
-                班級人數：
+                班級人數設定：
                 <input type="number" id="globalStudentCount" value="28" min="1" max="100" onchange="updateGlobalCount()"> 人
             </div>
         </div>
@@ -278,7 +324,7 @@
         <div id="taskList"></div>
 
         <div class="create-card">
-            <h3 style="margin-top:0; color:#34495e;">＋ 新增自訂任務</h3>
+            <h3 style="margin-top:0; color:#1e293b; font-size:1.3rem;">＋ 新增班級任務</h3>
             <div class="input-group">
                 <input type="text" id="taskNameInput" placeholder="輸入工作任務名稱..." autocomplete="off">
             </div>
@@ -294,15 +340,15 @@
                 <div id="creatorGrid" class="student-grid"></div>
             </div>
 
-            <button class="btn-add" onclick="createTask()">確認新增</button>
+            <button class="btn-add" onclick="createTask()">新增任務</button>
         </div>
     </div>
 
     <div id="editModal" class="modal">
         <div class="modal-content">
-            <h3 style="margin-top:0;">修改任務設定</h3>
+            <h3 style="margin-top:0; color:#1e293b;">修改任務設定</h3>
             <div class="input-group">
-                <label style="font-weight:bold; display:block; margin-bottom:8px;">任務名稱：</label>
+                <label style="font-weight:bold; display:block; margin-bottom:8px; color:#475569;">任務名稱：</label>
                 <input type="text" id="editTaskNameInput" autocomplete="off">
             </div>
             <div class="radio-group">
@@ -322,22 +368,21 @@
     </div>
 
     <script>
-        // 初始化基本資料
         let totalStudents = parseInt(localStorage.getItem('classroom_student_count')) || 28;
-        let tasks = JSON.parse(localStorage.getItem('classroom_tasks_v4'));
+        let tasks = JSON.parse(localStorage.getItem('classroom_tasks_v5'));
 
-        // 如果是初次使用（無資料），內建預設的「潔牙」與「漱口水」任務
+        // 如果是初次載入，預設建立全班性任務
         if (!tasks || tasks.length === 0) {
             tasks = [
-                { name: "潔牙", type: "all", targets: [], status: {} },
-                { name: "漱口水", type: "all", targets: [], status: {} }
+                { name: "潔牙", type: "all", targets: [], status: {}, isChecking: false },
+                { name: "漱口水", type: "all", targets: [], status: {}, isChecking: false }
             ];
-            localStorage.setItem('classroom_tasks_v4', JSON.stringify(tasks));
+            localStorage.setItem('classroom_tasks_v5', JSON.stringify(tasks));
         }
         
-        let selectedTargets = new Set(); // 新增任務暫存
-        let editSelectedTargets = new Set(); // 編輯任務暫存
-        let currentEditingIndex = null; // 當前正在編輯的任務索引
+        let selectedTargets = new Set();
+        let editSelectedTargets = new Set();
+        let currentEditingIndex = null;
 
         document.getElementById('globalStudentCount').value = totalStudents;
 
@@ -357,7 +402,6 @@
             renderTasks();
         }
 
-        // 切換建立或編輯面板的指定座號區塊
         function toggleAllocationField(mode) {
             if (mode === 'create') {
                 const type = document.querySelector('input[name="allocationType"]:checked').value;
@@ -380,7 +424,6 @@
             }
         }
 
-        // 渲染選取面板共通函式
         function renderPickerGrid(gridId, targetSet) {
             const grid = document.getElementById(gridId);
             grid.innerHTML = '';
@@ -404,14 +447,20 @@
             }
         }
 
-        // 渲染主畫面任務看板
         function renderTasks() {
             const taskListContainer = document.getElementById('taskList');
             taskListContainer.innerHTML = '';
 
             tasks.forEach((task, taskIndex) => {
+                // 確保檢核狀態欄位存在
+                if (task.isChecking === undefined) task.isChecking = false;
+
                 const card = document.createElement('div');
                 card.className = 'task-card';
+
+                const innerBox = document.createElement('div');
+                // 如果是檢核模式，加入對應的樣式類別變更背景色
+                innerBox.className = `task-inner-box ${task.isChecking ? 'checking-mode' : ''}`;
 
                 const activeTargets = [];
                 for (let i = 1; i <= totalStudents; i++) {
@@ -423,23 +472,35 @@
                 const totalRequired = activeTargets.length;
                 if (!task.status) task.status = {};
                 const completedCount = activeTargets.filter(num => task.status[num] === true).length;
+                const remainingCount = totalRequired - completedCount;
 
                 const header = document.createElement('div');
                 header.className = 'task-header';
-                let titleHint = `<span>已完成: ${completedCount} / ${totalRequired} 人</span>`;
-                if (task.type === 'specific') {
-                    titleHint += ` <span style="color:#e67e22; background:#fff3e0; padding:2px 6px; border-radius:4px; font-size:0.85rem;">指定任務</span>`;
+                
+                let titleHint = '';
+                if (task.isChecking) {
+                    titleHint = `<span style="color:#e67e22; font-weight:bold;">[檢核中] 賸餘未完成: ${remainingCount} 人</span>`;
+                } else {
+                    titleHint = `<span>已完成: ${completedCount} / ${totalRequired} 人</span>`;
+                    if (task.type === 'specific') {
+                        titleHint += ` <span style="color:#f97316; background:#fff7ed; border:1px solid #ffedd5; padding:2px 8px; border-radius:20px; font-size:0.8rem; font-weight:bold;">指定任務</span>`;
+                    }
                 }
+
+                // 根據檢核狀態動態調整檢核按鈕的文字與顏色
+                const checkBtnText = task.isChecking ? '離開檢核' : '檢核';
+                const checkBtnClass = task.isChecking ? 'btn-uncheck' : 'btn-check';
 
                 header.innerHTML = `
                     <div class="task-title">${task.name} ${titleHint}</div>
                     <div class="task-actions">
+                        <button class="${checkBtnClass}" onclick="toggleCheckMode(${taskIndex})">${checkBtnText}</button>
                         <button class="btn-edit" onclick="openEditModal(${taskIndex})">修改</button>
                         <button class="btn-clear" onclick="resetTaskStatus(${taskIndex})">重設</button>
                         <button class="btn-delete" onclick="deleteTask(${taskIndex})">刪除</button>
                     </div>
                 `;
-                card.appendChild(header);
+                innerBox.appendChild(header);
 
                 const grid = document.createElement('div');
                 grid.className = 'student-grid';
@@ -449,23 +510,34 @@
                     btn.innerText = i;
 
                     const isTarget = (task.type === 'all' || (task.targets && task.targets.includes(i)));
+                    const isCompleted = !!task.status[i];
 
                     if (!isTarget) {
                         btn.className = 'student-btn excluded';
                     } else {
-                        const isCompleted = !!task.status[i];
-                        btn.className = `student-btn ${isCompleted ? 'completed' : ''}`;
-                        btn.onclick = () => toggleStudentStatus(taskIndex, i);
+                        // 檢核模式的核心邏輯：如果此學生已完成，且正處於檢核模式，則賦予 hide-in-check 隱藏之
+                        if (task.isChecking && isCompleted) {
+                            btn.className = 'student-btn hide-in-check';
+                        } else {
+                            btn.className = `student-btn ${isCompleted ? 'completed' : ''}`;
+                            btn.onclick = () => toggleStudentStatus(taskIndex, i);
+                        }
                     }
                     grid.appendChild(btn);
                 }
 
-                card.appendChild(grid);
+                innerBox.appendChild(grid);
+                card.appendChild(innerBox);
                 taskListContainer.appendChild(card);
             });
         }
 
-        // 新增自訂任務
+        // 切換檢核模式
+        function toggleCheckMode(taskIndex) {
+            tasks[taskIndex].isChecking = !tasks[taskIndex].isChecking;
+            saveAndRender();
+        }
+
         function createTask() {
             const nameInput = document.getElementById('taskNameInput');
             const name = nameInput.value.trim();
@@ -490,7 +562,8 @@
                 name: name,
                 type: allocationType,
                 targets: targets,
-                status: {}
+                status: {},
+                isChecking: false
             });
 
             saveAndRender();
@@ -501,7 +574,6 @@
             toggleAllocationField('create');
         }
 
-        // 開啟修改視窗並載入原本設定
         function openEditModal(taskIndex) {
             currentEditingIndex = taskIndex;
             const task = tasks[taskIndex];
@@ -525,7 +597,6 @@
             currentEditingIndex = null;
         }
 
-        // 儲存修改內容
         function saveTaskChanges() {
             if (currentEditingIndex === null) return;
             
@@ -546,27 +617,24 @@
                 }
             }
 
-            // 更新資料庫物件
             tasks[currentEditingIndex].name = newName;
             tasks[currentEditingIndex].type = newType;
             tasks[currentEditingIndex].targets = newTargets;
             
-            // 提示：若從指定改全班，或重選座號，原完成勾選狀態保留，若非目標則會自動不顯示
             saveAndRender();
             closeEditModal();
         }
 
-        // 點擊切換學生進度
         function toggleStudentStatus(taskIndex, studentNum) {
             if (!tasks[taskIndex].status) tasks[taskIndex].status = {};
             tasks[taskIndex].status[studentNum] = !tasks[taskIndex].status[studentNum];
             saveAndRender();
         }
 
-        // 【修正完成】一鍵清除所有人進度
         function resetTaskStatus(taskIndex) {
             if(confirm(`確定要將「${tasks[taskIndex].name}」的所有學生進度歸零重設嗎？`)) {
-                tasks[taskIndex].status = {}; // 完全清空狀態物件
+                tasks[taskIndex].status = {};
+                tasks[taskIndex].isChecking = false; // 重設時一併退出檢核模式
                 saveAndRender();
             }
         }
@@ -579,7 +647,7 @@
         }
 
         function saveAndRender() {
-            localStorage.setItem('classroom_tasks_v4', JSON.stringify(tasks));
+            localStorage.setItem('classroom_tasks_v5', JSON.stringify(tasks));
             renderTasks();
         }
 
