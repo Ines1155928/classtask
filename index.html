@@ -6,21 +6,28 @@
     <title>工作任務小幫手 Pro+ 編輯版</title>
     <style>
         :root {
-            --bg-color: #f0f4f9;
+            /* 調校為原本截圖的薰衣草淡藍紫調背景 */
+            --bg-gradient-start: #ebf1fa;
+            --bg-gradient-end: #e4eaf5;
             --card-bg: #ffffff;
-            --primary-color: #4b86f4;
-            --success-color: #2ecc71;
-            --gray-color: #dcdde1;
+            
+            /* 調整按鈕顏色，符合原本截圖的飽和度 */
+            --primary-color: #3b82f6; /* 新增任務藍 */
+            --success-color: #2ecc71; /* 完成綠 */
+            --gray-color: #dcdde1;    /* 未完成灰 */
             --disabled-bg: #f5f6fa;
             --text-color: #2c3e50;
-            --danger-color: #e74c3c;
-            --orange-color: #e67e22;
-            --purple-color: #9b59b6;
+            --danger-color: #ef4444;   /* 刪除紅 */
+            --orange-color: #f97316;   /* 重設橘 */
+            --purple-color: #8b5cf6;   /* 修改紫 */
         }
 
         body {
             font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-            background-color: var(--bg-color);
+            /* 完美還原截圖的溫和漸層背景 */
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            background-attachments: fixed;
+            min-height: 100vh;
             color: var(--text-color);
             margin: 0;
             padding: 20px;
@@ -31,7 +38,7 @@
 
         .container {
             width: 100%;
-            max-width: 800px;
+            max-width: 850px;
         }
 
         h1 {
